@@ -1,0 +1,39 @@
+{
+  "design": "wallace_tree_multiplier_4bit",
+  "gds_file": "wallace_tree_multiplier_4bit.gds",
+  "layer": "Metal 2",
+  "gds_layer": [
+    13,
+    0
+  ],
+  "net_identified_in_routed_def": "A[1]",
+  "pixel_size_nm": 10.0,
+  "patches_per_run": 64,
+  "control_findings": 0,
+  "injected_cut_findings": 1,
+  "electrical_verification": false,
+  "injected_edit_window_dbu": [
+    274050,
+    43500,
+    275050,
+    46500
+  ],
+  "ground_truth_bounds_dbu": [
+    274200,
+    43500,
+    274900,
+    46500
+  ],
+  "detected_bounds_dbu": [
+    274200,
+    43600,
+    274900,
+    46400
+  ],
+  "ground_truth_changed_pixels": 210,
+  "detected_pixels": 196,
+  "intersection_pixels": 196,
+  "intersection_over_union": 0.9333333333333333,
+  "affected_patch": "4_0",
+  "ground_truth_source": "SEMSynth mask evaluated after GeoTrace analysis"
+}

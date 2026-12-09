@@ -1,0 +1,1224 @@
+{
+  "coordinate_system": "gds_database_units",
+  "database_unit_meters": 1e-10,
+  "defects": [],
+  "registrations": [
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          105000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          150600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          196200.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          241800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          287300.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          332900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "7_0",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          378500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          55500.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_1",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          108200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_2",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          161000.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_3",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          213700.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_4",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          266400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_5",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          319200.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_6",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          371900.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_7",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          424600.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "0_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          59500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "1_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          111500.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "2_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          163600.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "3_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          215700.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "4_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          267800.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "5_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          319900.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    },
+    {
+      "inlier_fraction": 1.0,
+      "inliers": 0,
+      "patch": "6_8",
+      "pixel_to_dbu": [
+        [
+          100.0,
+          0.0,
+          372000.0
+        ],
+        [
+          0.0,
+          -100.0,
+          477400.0
+        ]
+      ],
+      "rms_dbu": 0.0,
+      "source": "metadata"
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,16 @@
+{
+  "top_cell": "wallace_tree_multiplier_4bit",
+  "layer": 15,
+  "datatype": 0,
+  "origin_dbu": [
+    0,
+    0
+  ],
+  "grid": [
+    8,
+    8
+  ],
+  "patch_px": 640,
+  "dbu_per_pixel": 100,
+  "seed": 42
+}

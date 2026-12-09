@@ -1,0 +1,35 @@
+[
+  {
+    "defects": [
+      2
+    ],
+    "file": "patch-5.png",
+    "layer": [
+      13,
+      0
+    ],
+    "patch": "1:metal2/4_0"
+  },
+  {
+    "defects": [
+      1
+    ],
+    "file": "patch-13.png",
+    "layer": [
+      13,
+      0
+    ],
+    "patch": "1:metal2/4_1"
+  },
+  {
+    "defects": [
+      3
+    ],
+    "file": "patch-65.png",
+    "layer": [
+      15,
+      0
+    ],
+    "patch": "2:metal3/0_0"
+  }
+]
