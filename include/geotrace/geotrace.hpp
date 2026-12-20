@@ -40,6 +40,10 @@ struct Registration {
     int inliers{};
     bool fromMetadata{};
     cv::Rect core;
+    std::optional<cv::Point2d> pairedDisplacement; // Observed coordinates minus reference coordinates.
+    double pairedBlur{}, pairedFitImprovement{}, pairedNoiseRatio{}, pairedSearchScore{};
+    bool pairedFitAmbiguous{}, pairedSearchApplied{}, pairedInputUnverified{};
+    std::optional<cv::Matx23d> pairedReferenceToObserved;
 };
 struct RegistrationLimits {
     double maxErrorDbu{2};
@@ -115,6 +119,12 @@ struct Options {
     std::int64_t toleranceDbu{1};
     std::int64_t spacingDbu{4};
     RegistrationLimits registration;
+    double pairedSeedSigma{0};  // Zero selects the original paired method.
+    double pairedAddedPeakFraction{0};  // Optional relative boundary cutoff for added material.
+    double pairedGrowSigma{0};  // Zero uses the seed threshold without region growing.
+    double pairedV3SearchSigma{7}; // Minimum whitened forward-search evidence.
+    int pairedV3Stage{0}; // 0: V2; 1: acquisition matching; 2: coherent evidence; 3: contour refinement; 4: degraded-image forward search; 5: direct model fit experiment.
+    int pairedBridgeRadius{0};  // Optional bridge contact neighborhood in pixels.
 };
 
 struct Defect {
@@ -138,6 +148,7 @@ struct Report {
     std::vector<Defect> defects;
     std::vector<ConnectivityChange> connectivityChanges;
     std::optional<unsigned> markerLayer;
+    std::optional<bool> electricalVerificationComplete;
 };
 using QueryGeometry = std::function<LayerGeometry(Rect64, const std::vector<Layer>&)>;
 Report analyze(double databaseUnitMeters, const QueryGeometry&, const std::vector<Patch>&,

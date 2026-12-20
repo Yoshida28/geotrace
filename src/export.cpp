@@ -130,8 +130,15 @@ void patchImages(const std::vector<Patch>& patches, const Report& report,
         cv::Mat image;
         cv::cvtColor(gray, image, cv::COLOR_GRAY2BGR);
         const auto& m = registration.pixelToDbu.matrix;
-        const auto inverse = cv::Matx22d(m(0,0), m(0,1), m(1,0), m(1,1)).inv();
-        const auto offset = -(inverse * cv::Vec2d(m(0,2), m(1,2)));
+        auto inverse = cv::Matx22d(m(0,0), m(0,1), m(1,0), m(1,1)).inv();
+        auto offset = -(inverse * cv::Vec2d(m(0,2), m(1,2)));
+        if(registration.pairedReferenceToObserved) {
+            const auto& a=*registration.pairedReferenceToObserved;
+            const cv::Matx22d linear(a(0,0),a(0,1),a(1,0),a(1,1));
+            inverse=linear*inverse;
+            offset=linear*offset+cv::Vec2d(a(0,2),a(1,2));
+        } else if (registration.pairedDisplacement)
+            offset += cv::Vec2d(registration.pairedDisplacement->x, registration.pairedDisplacement->y);
         const Affine worldToPixel{cv::Matx23d{inverse(0,0), inverse(0,1), offset[0],
                                               inverse(1,0), inverse(1,1), offset[1]}};
         for (auto hit : hits) drawDefect(image, report.defects[hit], worldToPixel, hit);

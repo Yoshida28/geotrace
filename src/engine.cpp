@@ -39,6 +39,40 @@ public:
         return unite(all);
     }
 };
+cv::Mat nominalOccupancy(const Paths64& paths, const Affine& affine, cv::Rect context, int samples) {
+    const auto& m=affine.matrix;
+    const auto inverse=cv::Matx22d(m(0,0),m(0,1),m(1,0),m(1,1)).inv();
+    std::vector<std::vector<cv::Point2d>> rings;
+    for(const auto& path:paths) {
+        auto& ring=rings.emplace_back();
+        for(auto point:path) {
+            const auto pixel=inverse*cv::Vec2d(point.x-m(0,2),point.y-m(1,2));
+            ring.emplace_back(pixel[0]-context.x,pixel[1]-context.y);
+        }
+    }
+    cv::Mat mask(context.size(),CV_32F,cv::Scalar(0));
+    std::vector<double> crossings;
+    for(int row=0;row<mask.rows*samples;++row) {
+        crossings.clear();
+        const double y=(row+.5)/samples;
+        for(const auto& ring:rings) {
+            if(ring.empty()) continue;
+            auto a=ring.back();
+            for(auto b:ring) {
+                if((a.y>y)!=(b.y>y)) crossings.push_back(a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y));
+                a=b;
+            }
+        }
+        std::ranges::sort(crossings);
+        for(std::size_t i=1;i<crossings.size();i+=2) {
+            const int start=int(std::clamp(std::ceil(crossings[i-1]*samples-.5),0.,double(mask.cols)*samples));
+            const int end=int(std::clamp(std::ceil(crossings[i]*samples-.5),0.,double(mask.cols)*samples));
+            for(int col=start;col<end;++col)
+                mask.at<float>(row/samples,col/samples)+=1.f/(samples*samples);
+        }
+    }
+    return mask;
+}
 struct LayerWork {
     Reduction design, sem;
     Paths64 coverage;
@@ -52,6 +86,15 @@ Report analyze(double dbu, const QueryGeometry& query, const std::vector<Patch>&
         options.threads < 1 || options.tileSize < 2 || options.minTileSize < 1 ||
         options.minTileSize > options.tileSize || options.maxShapesPerTile == 0 ||
         options.halo < 0 || options.spacingDbu < 0 || options.spacingDbu > 1000000 || options.toleranceDbu < 0 || options.toleranceDbu > 1000000 ||
+        !std::isfinite(options.pairedSeedSigma) || options.pairedSeedSigma < 0 ||
+        !std::isfinite(options.pairedGrowSigma) || options.pairedGrowSigma < 0 ||
+        options.pairedGrowSigma > options.pairedSeedSigma ||
+        !std::isfinite(options.pairedAddedPeakFraction) || options.pairedAddedPeakFraction < 0 ||
+        options.pairedAddedPeakFraction >= 1 ||
+        !std::isfinite(options.pairedV3SearchSigma) || options.pairedV3SearchSigma < 3 || options.pairedV3SearchSigma > 30 ||
+        options.pairedV3Stage < 0 || options.pairedV3Stage > 6 ||
+        (options.pairedV3Stage > 0 && options.pairedSeedSigma <= 0) ||
+        options.pairedBridgeRadius < 0 || options.pairedBridgeRadius > 4 ||
         !std::isfinite(options.minAreaDbu2) || options.minAreaDbu2 <= 0 ||
         !std::isfinite(options.registration.maxErrorDbu) || options.registration.maxErrorDbu <= 0)
         throw std::runtime_error("invalid analysis options, units or input");
@@ -86,7 +129,8 @@ Report analyze(double dbu, const QueryGeometry& query, const std::vector<Patch>&
                           r.x > image.cols || r.y > image.rows ||
                           r.width > image.cols - r.x || r.height > image.rows - r.y))
                 throw std::runtime_error("patch core is outside the image");
-            const auto core = whole ? extent : r;
+            auto core = whole ? extent : r;
+            PairedMatch matched;
             auto registration = [&]() -> Registration {
                 if (pair) {
                     validateAffine(pair->pixelToDbu);
@@ -100,8 +144,22 @@ Report analyze(double dbu, const QueryGeometry& query, const std::vector<Patch>&
                     ? matchRegistration(image, patch.loadGuide(), patch.guideToDbu, options.registration)
                     : fitRegistration(patch.landmarks, options.registration);
             }();
+            if (pair && options.pairedV3Stage > 0) {
+                const auto reference = pair->load();
+                if (reference.size() != pair->extent)
+                    throw std::runtime_error("clean SEM dimensions disagree with metadata");
+                matched = matchPair(image, reference, options.pairedV3Stage>=6);
+                core &= matched.valid;
+                registration.pairedDisplacement = matched.displacement;
+                registration.pairedBlur = matched.blur;
+                registration.pairedFitImprovement = matched.improvement;
+                registration.pairedFitAmbiguous = matched.ambiguous;
+                registration.pairedInputUnverified = matched.inputUnverified;
+                if(options.pairedV3Stage>=6) registration.pairedReferenceToObserved=matched.referenceToObserved;
+            }
             registration.core = core;
             report.registrations.emplace_back(patch.id, registration);
+            if (core.empty() || matched.inputUnverified) continue;
             const auto& affine = registration.pixelToDbu;
             Paths64 patchFootprint{footprint(affine, core)};
             if (area(patchFootprint) == 0) throw std::runtime_error("patch is smaller than the DBU grid");
@@ -127,11 +185,27 @@ Report analyze(double dbu, const QueryGeometry& query, const std::vector<Patch>&
             };
 
             if (pair) {
-                const auto clean = pair->load();
+                const auto clean = matched.reference.empty() ? pair->load() : matched.reference;
+                const auto& measured = matched.observed.empty() ? image : matched.observed;
                 if (clean.size() != pair->extent)
                     throw std::runtime_error("clean SEM dimensions disagree with metadata");
-                const auto changes = segmentPair(image(context), clean(context), patch.bright,
-                                                 pair->threshold, pair->minimumDelta);
+                const auto occupancy = options.pairedV3Stage >= 2
+                    ? nominalOccupancy(unite(design),affine,context,options.pairedV3Stage>=3 ? 4 : 1) : cv::Mat{};
+                const auto changes = options.pairedSeedSigma > 0
+                    ? segmentAdaptivePair(measured(context), clean(context), patch.bright,
+                                          options.pairedSeedSigma, options.pairedGrowSigma, options.pairedAddedPeakFraction, pair->threshold, options.pairedBridgeRadius,
+                                          options.pairedV3Stage, matched.blur, occupancy, options.pairedV3SearchSigma)
+                    : segmentPair(measured(context), clean(context), patch.bright,
+                                  pair->threshold, pair->minimumDelta);
+                if (options.pairedV3Stage>0) {
+                    auto& quality=report.registrations.back().second;
+                    quality.pairedNoiseRatio=changes.noiseRatio;
+                    quality.pairedSearchScore=changes.searchScore;
+                    quality.pairedSearchApplied=changes.searchApplied;
+                    if(options.pairedV3Stage>=6 && (context.width>144 || context.height>144) &&
+                       (changes.searchApplied || matched.blur!=0 || changes.noiseRatio>.04))
+                        quality.pairedFitAmbiguous=true;
+                }
                 if (changes.removed.empty() && changes.added.empty()) {
                     layer.sem.add(expectedPatch);
                 } else {
@@ -172,7 +246,24 @@ Report analyze(double dbu, const QueryGeometry& query, const std::vector<Patch>&
         report.defects.insert(report.defects.end(), std::make_move_iterator(list.begin()),
                               std::make_move_iterator(list.end()));
 
-    verify(connectivity, expected, observed, coverage, report);
+    const bool uncertain=options.pairedV3Stage>0 && std::ranges::any_of(report.registrations,[](const auto& entry) {
+        const auto& r=entry.second;
+        return r.pairedDisplacement && (r.pairedInputUnverified || r.pairedFitAmbiguous || r.pairedNoiseRatio>.18 ||
+               std::abs(r.pairedBlur)>2.5 || cv::norm(*r.pairedDisplacement)>0);
+    });
+    if(options.pairedV3Stage>=6 && !connectivity.anchors.empty()) {
+        bool complete=connectivity.completeCoverage && !uncertain;
+        for(const auto& layer:connectivity.conductors) complete &= coverage.contains(layer);
+        for(const auto& contact:connectivity.contacts) complete &= coverage.contains(contact.cut);
+        report.electricalVerificationComplete=complete;
+    }
+    if (uncertain && connectivity.completeCoverage) {
+        auto limited=connectivity;
+        limited.completeCoverage=false;
+        verify(limited,expected,observed,coverage,report);
+    } else {
+        verify(connectivity,expected,observed,coverage,report);
+    }
     std::ranges::stable_sort(report.defects, [](const auto& a, const auto& b) {
         return std::tie(a.layers, a.bounds.left, a.bounds.top, a.bounds.right, a.bounds.bottom, a.kind, a.nets)
              < std::tie(b.layers, b.bounds.left, b.bounds.top, b.bounds.right, b.bounds.bottom, b.kind, b.nets);

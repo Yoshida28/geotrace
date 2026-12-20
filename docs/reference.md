@@ -144,3 +144,12 @@ build/geotrace_bench --benchmark_min_time=0.3s
 The benchmark reports elapsed and process CPU time, pixel throughput, precision and recall on injected line breaks at 1024² and 4096² pixels with one and four threads. Divide process CPU time by elapsed time to estimate CPU cores used. The time command reports peak resident memory on macOS. On Linux use `/usr/bin/time -v`.
 
 GeoTrace streams the images but retains unioned layout, coverage and SEM contours for each processed layer for comparison and connectivity. Extremely fragmented masks and large covered areas can increase memory. Registration is affine, with coordinates rounded to the nearest DBU. Layouts containing an absolute-width GDS path beneath a magnified reference are rejected to avoid scaling its width incorrectly. Calibration, representative synthetic and real SEM data, and the layer visibility and conductive contact rules remain integration inputs. Width, spacing and displacement labels are visual heuristics. GeoTrace has no foundry design-rule deck and no Metal backend.
+
+
+## V3H paired inspection
+
+Use `v3h.json` with `--semsynth` to select the frozen stage-6 settings. For batch inspection, copy its `options` object into the batch manifest and provide the relevant connectivity mapping. `v3.json` selects the earlier stage-5 detector. Existing default commands retain their legacy behavior.
+
+V3H reports `paired_input_unverified` when the measured pair cannot establish valid acquisition evidence, including duplicate or insufficiently informative images. Such a result has no valid inspected core and requires independent acquisition or review. `paired_reference_to_observed` gives the estimated 2×3 transform for the observed-image coordinates. `measurement_status` is either `inspected` or `review_required`. An inspected flag and an empty list of findings are limited evidence and cannot establish wafer-level cleanliness. If electrical verification is requested, the `electrical_verification_complete` field states whether verification was permitted by the coverage and acquisition checks. A value of `false` is unresolved.
+
+The stage-6 setting is a synthetic-domain qualification candidate. See [V3H validation](v3h-validation.md) for the measured accuracy, review burden, and unresolved manufacturing gates.

@@ -16,12 +16,33 @@ double area(const Paths64&);
 
 cv::Mat grayscale(const cv::Mat&);
 cv::Mat normalize(const cv::Mat&);
+cv::Mat gaussianSmooth(const cv::Mat&, double sigma);
 cv::Mat segment(const cv::Mat&, bool bright, int halo);
+struct PairedMatch {
+    cv::Mat observed, reference;
+    cv::Point2d displacement{};
+    double blur{}, improvement{};
+    cv::Rect valid;
+    bool ambiguous{}, inputUnverified{};
+    cv::Matx23d referenceToObserved{1,0,0,0,1,0};
+};
+PairedMatch matchPair(const cv::Mat& observed, const cv::Mat& reference, bool production = false);
 struct OccupancyChanges {
     cv::Mat removed, added;
+    double noiseRatio{}, searchScore{};
+    bool searchApplied{};
 };
 OccupancyChanges segmentPair(const cv::Mat& sem, const cv::Mat& clean, bool bright,
                              double threshold, double minimumDelta);
+OccupancyChanges segmentAdaptivePair(const cv::Mat& sem, const cv::Mat& clean, bool bright,
+                                     double seedSigma, double growSigma, double addedPeakFraction,
+                                     double occupancyThreshold, int bridgeRadius, int v3Stage = 0, double differentialBlur = 0, const cv::Mat& nominalMask = {}, double searchSigma = 7);
+OccupancyChanges refineOptics(const cv::Mat& reference, const cv::Mat& residual,
+                             const cv::Mat& coverage, double gain, double sigma,
+                             const cv::Mat& removed, const cv::Mat& added);
+OccupancyChanges searchOptics(const cv::Mat& reference, const cv::Mat& residual,
+                             const cv::Mat& coverage, double gain, double noise, double contrast,
+                             const cv::Mat& removed, const cv::Mat& added, double threshold, bool directModel=false);
 Paths64 trace(const cv::Mat& mask, cv::Rect tile);
 Paths64 mapPixels(Paths64, const Affine&, cv::Point origin);
 std::vector<cv::Rect> partition(cv::Rect, const Paths64&, const Affine&, const Options&);

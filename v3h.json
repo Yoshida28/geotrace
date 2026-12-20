@@ -1,0 +1,14 @@
+{
+  "options": {
+    "threads": 1,
+    "tolerance_dbu": 50,
+    "min_area_dbu2": 2500,
+    "spacing_dbu": 200,
+    "paired_seed_sigma": 6,
+    "paired_grow_sigma": 4.5,
+    "paired_added_peak_fraction": 0.65,
+    "paired_bridge_radius": 2,
+    "paired_v3_stage": 6,
+    "paired_v3_search_sigma": 7
+  }
+}

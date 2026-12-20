@@ -314,6 +314,266 @@ TEST(Job, AnalyzesLayoutImageAndNetlistFilesWithRelativePaths) {
     EXPECT_NE(toJson(report).find("\"kind\": \"open\""), std::string::npos);
 }
 
+TEST(Pipeline, AdaptivePairedDetectsBothPolaritiesAfterAffineDrift) {
+    cv::Mat clean(64, 64, CV_8U, cv::Scalar(42));
+    clean(cv::Rect(16, 8, 32, 48)).setTo(138);
+    cv::Mat observed;
+    clean.convertTo(observed, CV_8U, 0.6, 40);
+    const auto input = [&](const cv::Mat& image) {
+        Patch p;
+        p.id = "pair";
+        p.layer = metal;
+        p.load = [image] { return image; };
+        p.pairedReference = PairedReference{[clean] { return clean; }, {}, clean.size(), 90, 10};
+        return p;
+    };
+    const LayerGeometry design{{metal, {box(16, 8, 48, 56)}}};
+    Options options;
+    options.pairedSeedSigma = 6;
+    options.pairedGrowSigma = 3;
+    EXPECT_TRUE(compare(design, {input(observed)}, {}, options).defects.empty());
+    observed(cv::Rect(26, 20, 6, 6)).setTo(65);
+    observed(cv::Rect(48, 30, 6, 6)).setTo(123);
+    const auto report = compare(design, {input(observed)}, {}, options);
+    ASSERT_EQ(report.defects.size(), 2);
+    EXPECT_TRUE(contains(report, "missing_structure"));
+    EXPECT_TRUE(std::ranges::any_of(report.defects, [](const auto& defect) {
+        return defect.bounds.left >= 48 && defect.areaDbu2 > 0;
+    }));
+
+    auto weak = clean.clone();
+    weak(cv::Rect(25, 20, 8, 8)).setTo(129);
+    weak(cv::Rect(27, 22, 4, 4)).setTo(108);
+    weak(cv::Rect(35, 35, 4, 4)).setTo(129); // A weak island without a seed.
+    options.pairedSeedSigma = 6;
+    options.pairedGrowSigma = 0;
+    const auto seeds = compare(design, {input(weak)}, {}, options);
+    options.pairedGrowSigma = 4;
+    const auto grown = compare(design, {input(weak)}, {}, options);
+    ASSERT_EQ(seeds.defects.size(), 1);
+    ASSERT_EQ(grown.defects.size(), 1);
+    EXPECT_GT(grown.defects[0].areaDbu2, seeds.defects[0].areaDbu2);
+
+    auto halo = weak.clone();
+    halo(cv::Rect(3, 20, 10, 10)).setTo(70);
+    halo(cv::Rect(5, 22, 6, 6)).setTo(142);
+    const auto broad = compare(design, {input(halo)}, {}, options);
+    options.pairedAddedPeakFraction = 0.65;
+    const auto trimmed = compare(design, {input(halo)}, {}, options);
+    ASSERT_EQ(broad.defects.size(), 2);
+    ASSERT_EQ(trimmed.defects.size(), 2);
+    EXPECT_LT(trimmed.defects[0].areaDbu2, broad.defects[0].areaDbu2);
+    EXPECT_EQ(trimmed.defects[1].areaDbu2, broad.defects[1].areaDbu2);
+
+}
+
+TEST(Pipeline, AdaptiveBridgeRecoversContactsAndSuppressesEdgeHalos) {
+    cv::Mat clean(64, 64, CV_8U, cv::Scalar(42));
+    clean(cv::Rect(8, 8, 12, 48)).setTo(138);
+    clean(cv::Rect(44, 8, 12, 48)).setTo(138);
+    auto observed = clean.clone();
+    observed(cv::Rect(20, 28, 24, 4)).setTo(138);
+    observed(cv::Rect(20, 28, 2, 4)).setTo(105);
+    observed(cv::Rect(42, 28, 2, 4)).setTo(105);
+    observed(cv::Rect(18, 28, 2, 4)).setTo(110);
+    Patch p;
+    p.id = "bridge";
+    p.layer = metal;
+    p.load = [observed] { return observed; };
+    p.pairedReference = PairedReference{[clean] { return clean; }, {}, clean.size(), 90, 10};
+    const LayerGeometry design{{metal, {box(8, 8, 20, 56), box(44, 8, 56, 56)}}};
+    Options options;
+    options.pairedSeedSigma = 6;
+    options.pairedGrowSigma = 4.5;
+    options.pairedAddedPeakFraction = 0.65;
+    options.pairedBridgeRadius = 2;
+    const auto report = compare(design, {p}, {}, options);
+    ASSERT_EQ(report.defects.size(), 1);
+    EXPECT_TRUE(contains(report, "potential_bridge"));
+}
+
+TEST(Pipeline, V3CompensatesPairedTranslationAndKeepsNominalCoordinates) {
+    cv::Mat clean(64,64,CV_8U,cv::Scalar(42));
+    clean(cv::Rect(10,8,16,48)).setTo(150);
+    clean(cv::Rect(38,8,12,36)).setTo(150);
+    auto observe=[&](cv::Mat source) {
+        cv::Mat shifted;
+        cv::warpAffine(source,shifted,cv::Matx23d{1,0,2,0,1,-1},source.size(),
+                       cv::INTER_LINEAR,cv::BORDER_REFLECT_101);
+        return shifted;
+    };
+    auto shifted=observe(clean);
+    Patch p;
+    p.id="v3";
+    p.layer=metal;
+    p.load=[&shifted] { return shifted; };
+    p.pairedReference=PairedReference{[clean] { return clean; },{},clean.size(),90,10};
+    LayerGeometry design{{metal,{box(10,8,26,56),box(38,8,50,44)}}};
+    Options options;
+    options.pairedSeedSigma=6;
+    options.pairedGrowSigma=4.5;
+    options.pairedAddedPeakFraction=.65;
+    options.pairedBridgeRadius=2;
+    options.pairedV3Stage=1;
+    auto control=compare(design,{p},{},options);
+    EXPECT_TRUE(control.defects.empty());
+    ASSERT_TRUE(control.registrations.front().second.pairedDisplacement);
+    const auto displacement=*control.registrations.front().second.pairedDisplacement;
+    EXPECT_NEAR(displacement.x,2,.25);
+    EXPECT_NEAR(displacement.y,-1,.25);
+    auto broken=clean.clone();
+    broken(cv::Rect(10,28,16,6)).setTo(42);
+    shifted=observe(broken);
+    auto defect=compare(design,{p},{},options);
+    EXPECT_TRUE(contains(defect,"broken_line"));
+    ASSERT_EQ(defect.defects.size(),1);
+    EXPECT_NEAR(defect.defects.front().bounds.top,28,2);
+    EXPECT_NEAR(defect.defects.front().bounds.bottom,34,2);
+}
+
+TEST(Pipeline, V3ReportsUnidentifiableShiftAlongAnInvariantWire) {
+    cv::Mat clean(64,64,CV_8U,cv::Scalar(42));
+    clean(cv::Rect(20,0,12,64)).setTo(150);
+    auto first=clean.clone(),second=clean.clone();
+    first(cv::Rect(20,20,12,2)).setTo(42);
+    second(cv::Rect(20,26,12,2)).setTo(42);
+    cv::Mat observedA,observedB;
+    cv::warpAffine(first,observedA,cv::Matx23d{1,0,0,0,1,3},first.size(),cv::INTER_NEAREST,cv::BORDER_REFLECT_101);
+    cv::warpAffine(second,observedB,cv::Matx23d{1,0,0,0,1,-3},second.size(),cv::INTER_NEAREST,cv::BORDER_REFLECT_101);
+    ASSERT_EQ(cv::norm(observedA,observedB,cv::NORM_INF),0);
+    Patch p;
+    p.id="ambiguous";
+    p.layer=metal;
+    p.load=[observedA]{return observedA;};
+    p.pairedReference=PairedReference{[clean]{return clean;},{},clean.size(),90,10};
+    Options options;
+    options.pairedSeedSigma=6;
+    options.pairedGrowSigma=4.5;
+    options.pairedV3Stage=4;
+    const auto report=compare({{metal,{box(20,0,32,64)}}},{p},{},options);
+    EXPECT_TRUE(report.registrations.front().second.pairedFitAmbiguous);
+    EXPECT_NE(toJson(report).find("review_required"),std::string::npos);
+}
+
+TEST(Pipeline, ProductionPairedRequiresIndependentMeasurementEvidence) {
+    cv::Mat clean(64,64,CV_8U,cv::Scalar(42));
+    clean(cv::Rect(15,8,12,48)).setTo(150);
+    cv::Mat blank=cv::Mat::zeros(clean.size(),CV_8U);
+    Options options;
+    options.pairedSeedSigma=6; options.pairedGrowSigma=4.5; options.pairedV3Stage=6;
+    for(const auto& identical : {blank,clean}) {
+        Patch p;
+        p.id="duplicate"; p.layer=metal;
+        p.load=[identical]{return identical;};
+        p.pairedReference=PairedReference{[identical]{return identical;},{},identical.size(),90,10};
+        const auto report=compare({{metal,{box(15,8,27,56)}}},{p},{},options);
+        EXPECT_TRUE(report.registrations.front().second.pairedInputUnverified);
+        EXPECT_TRUE(report.registrations.front().second.core.empty());
+        EXPECT_NE(toJson(report).find("review_required"),std::string::npos);
+    }
+}
+
+TEST(Pipeline, V3RefinesSmallInteriorRemovalWithReferenceOptics) {
+    auto render=[](const cv::Mat& occupancy) {
+        cv::Mat blurred,dx,dy,edge,gray;
+        float coefficients[]{1.f/16,4.f/16,6.f/16,4.f/16,1.f/16};
+        const cv::Mat kernel(1,5,CV_32F,coefficients);
+        cv::sepFilter2D(occupancy,blurred,CV_32F,kernel,kernel);
+        cv::Sobel(blurred,dx,CV_32F,1,0,1);
+        cv::Sobel(blurred,dy,CV_32F,0,1,1);
+        cv::magnitude(dx,dy,edge);
+        cv::Mat signal=42+96*blurred+102*edge+12*dx;
+        signal.convertTo(gray,CV_8U);
+        return gray;
+    };
+    cv::Mat occupancy(64,64,CV_32F,cv::Scalar(0));
+    occupancy(cv::Rect(10,8,44,48)).setTo(1);
+    const auto clean=render(occupancy);
+    occupancy(cv::Rect(28,28,4,4)).setTo(0);
+    const auto observed=render(occupancy);
+    Patch p;
+    p.id="small-removal";
+    p.layer=metal;
+    p.load=[observed]{return observed;};
+    p.pairedReference=PairedReference{[clean]{return clean;},{},clean.size(),90,10};
+    LayerGeometry design{{metal,{box(10,8,54,56)}}};
+    Options options;
+    options.pairedSeedSigma=6;
+    options.pairedGrowSigma=4.5;
+    options.pairedAddedPeakFraction=.65;
+    options.pairedBridgeRadius=2;
+    options.pairedV3Stage=3;
+    options.toleranceDbu=0;
+    options.minAreaDbu2=1;
+    const auto result=compare(design,{p},{},options);
+    ASSERT_EQ(result.defects.size(),1);
+    EXPECT_TRUE(contains(result,"missing_structure"));
+    EXPECT_EQ(result.defects.front().bounds.left,28);
+    EXPECT_EQ(result.defects.front().bounds.right,32);
+    EXPECT_EQ(result.defects.front().bounds.top,28);
+    EXPECT_EQ(result.defects.front().bounds.bottom,32);
+    EXPECT_NE(toJson(result).find("measurement_status"),std::string::npos);
+    occupancy(cv::Rect(42,40,4,4)).setTo(0);
+    const auto two=render(occupancy);
+    p.load=[two]{return two;};
+    const auto multiple=compare(design,{p},{},options);
+    ASSERT_EQ(multiple.defects.size(),2);
+    EXPECT_TRUE(std::ranges::all_of(multiple.defects,[](const auto& d){return d.kind=="missing_structure";}));
+}
+
+TEST(Pipeline, V3ForwardSearchLocatesDefectInIndependentlyBlurredPair) {
+    auto render=[](const cv::Mat& occupancy,double blur) {
+        cv::Mat dx,dy,edge,signal,gray;
+        cv::Sobel(occupancy,dx,CV_32F,1,0,1);
+        cv::Sobel(occupancy,dy,CV_32F,0,1,1);
+        cv::magnitude(dx,dy,edge);
+        signal=42+96*occupancy+102*edge+12*dx;
+        signal.convertTo(gray,CV_8U);
+        cv::GaussianBlur(gray,gray,{},blur);
+        return gray;
+    };
+    cv::Mat occupancy(64,64,CV_32F,cv::Scalar(0));
+    occupancy(cv::Rect(8,8,21,48)).setTo(1);
+    occupancy(cv::Rect(39,10,15,38)).setTo(1);
+    auto clean=render(occupancy,1);
+    auto control=render(occupancy,2);
+    occupancy(cv::Rect(15,26,6,6)).setTo(0);
+    auto observed=render(occupancy,2);
+    auto addNoise=[](cv::Mat image,int seed) {
+        cv::Mat noise(image.size(),CV_16S),output;
+        cv::RNG random(seed);
+        random.fill(noise,cv::RNG::NORMAL,0,3);
+        cv::add(image,noise,output,cv::noArray(),CV_8U);
+        return output;
+    };
+    clean=addNoise(clean,10);
+    observed=addNoise(observed,11);
+    control=addNoise(control,12);
+    Patch p;
+    p.id="blurred";
+    p.layer=metal;
+    p.load=[&observed]{return observed;};
+    p.pairedReference=PairedReference{[clean]{return clean;},{},clean.size(),90,10};
+    LayerGeometry design{{metal,{box(8,8,29,56),box(39,10,54,48)}}};
+    Options options;
+    options.pairedSeedSigma=6;
+    options.pairedGrowSigma=4.5;
+    options.pairedAddedPeakFraction=.65;
+    options.pairedBridgeRadius=2;
+    options.pairedV3Stage=4;
+    options.toleranceDbu=0;
+    options.minAreaDbu2=1;
+    auto result=compare(design,{p},{},options);
+    ASSERT_EQ(result.defects.size(),1);
+    EXPECT_TRUE(contains(result,"missing_structure"));
+    EXPECT_NEAR(result.defects.front().bounds.left,15,2);
+    EXPECT_NEAR(result.defects.front().bounds.right,21,2);
+    EXPECT_NEAR(result.defects.front().bounds.top,26,2);
+    EXPECT_NEAR(result.defects.front().bounds.bottom,32,2);
+    observed=control;
+    EXPECT_TRUE(compare(design,{p},{},options).defects.empty());
+}
+
 TEST(SemSynth, ImportsPairedPatchesAndFindsConnectivityChanges) {
     const auto root = std::filesystem::temp_directory_path() /
         ("geotrace-semsynth-" + std::to_string(getpid()));

@@ -25,7 +25,7 @@ FetchContent_MakeAvailable(gdstk)
 add_library(geotrace)
 add_library(GeoTrace::geotrace ALIAS geotrace)
 target_sources(geotrace PRIVATE src/layout.cpp src/geometry.cpp src/registration.cpp
-    src/image.cpp src/tiles.cpp src/netlist.cpp src/connectivity.cpp src/engine.cpp
+    src/image.cpp src/acquisition.cpp src/paired_optics.cpp src/tiles.cpp src/netlist.cpp src/connectivity.cpp src/engine.cpp
     src/report.cpp src/job.cpp src/semsynth.cpp src/export.cpp)
 target_compile_features(geotrace PUBLIC cxx_std_20)
 target_include_directories(geotrace PUBLIC include ${OpenCV_INCLUDE_DIRS})
@@ -47,3 +47,6 @@ if(GEOTRACE_BENCHMARKS)
     add_executable(geotrace_bench bench/pipeline.cpp)
     target_link_libraries(geotrace_bench PRIVATE GeoTrace::geotrace benchmark::benchmark_main)
 endif()
+
+add_executable(geotrace_ablation EXCLUDE_FROM_ALL journal/ablation_runner.cpp)
+target_link_libraries(geotrace_ablation PRIVATE GeoTrace::geotrace nlohmann_json::nlohmann_json)

@@ -1,6 +1,16 @@
-# GeoTrace
+# GeoTrace V3H
 
 GeoTrace is a C++20 tool for finding semiconductor layout defects in SEM images. It compares nominal GDSII geometry with registered SEM patches, finds missing or added material, and reports changes such as broken lines, potential bridges, and unexpected structures. It reads SEMSynth datasets directly and can combine multiple layers in one run.
+
+## V3H release
+
+V3H is the hardened, opt-in paired detector (stage 6). It checks invalid and duplicate image pairs, estimates bounded similarity transformations, compensates smooth radiometric drift, and reports inspection and electrical-verification status. It retains the earlier analytical stages for reproducibility.
+
+```sh
+build/geotrace --semsynth original.gds dataset/ v3h.json > report.json
+```
+
+A report with `measurement_status: review_required` is unresolved, including when its findings array is empty. `electrical_verification_complete: false` likewise requires additional evidence. V3H is a research qualification candidate and has not been validated for autonomous production inspection or physical SEM captures. See [V3H validation results](docs/v3h-validation.md) and the [reference guide](docs/reference.md#v3h-paired-inspection).
 
 ## Wallace tree results
 

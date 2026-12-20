@@ -41,6 +41,12 @@ Options readOptions(const Json& spec) {
         options.minTileSize = opt.value("min_tile_size", std::min(options.minTileSize, options.tileSize));
         options.maxShapesPerTile = opt.value("max_shapes_per_tile", options.maxShapesPerTile);
         options.halo = opt.value("halo", options.halo);
+        options.pairedSeedSigma = opt.value("paired_seed_sigma", options.pairedSeedSigma);
+        options.pairedAddedPeakFraction = opt.value("paired_added_peak_fraction", options.pairedAddedPeakFraction);
+        options.pairedV3SearchSigma = opt.value("paired_v3_search_sigma", options.pairedV3SearchSigma);
+        options.pairedV3Stage = opt.value("paired_v3_stage", options.pairedV3Stage);
+        options.pairedBridgeRadius = opt.value("paired_bridge_radius", options.pairedBridgeRadius);
+        options.pairedGrowSigma = opt.value("paired_grow_sigma", options.pairedGrowSigma);
         options.minAreaDbu2 = opt.value("min_area_dbu2", options.minAreaDbu2);
         options.toleranceDbu = opt.value("tolerance_dbu", options.toleranceDbu);
         options.spacingDbu = opt.value("spacing_dbu", options.spacingDbu);
